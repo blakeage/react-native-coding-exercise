@@ -51,12 +51,11 @@ export const Button: FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   contain: {
-    borderRadius: 4,
+    borderRadius: 999,
     backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
-    height: 60,
   },
   pressable: {
     width: "100%",
@@ -69,18 +68,17 @@ const styles = StyleSheet.create({
   },
   text: {
     color: "#FFFFFF",
-    fontSize: 20,
-    lineHeight: 24,
-    fontWeight: "bold",
-    fontFamily: Fonts.FiraSansBold,
+    fontSize: 14,
+    lineHeight: 14,
+    fontWeight: "700",
+    fontFamily: Fonts.normal,
     letterSpacing: 1,
   },
   pressabeWhiteButton: {
     borderWidth: 1,
-    borderColor: Colors.primaryPurple,
     borderRadius: 6,
   },
   textWhiteButton: {
-    color: Colors.primaryPurple,
+    color: Colors.accent
   },
 });

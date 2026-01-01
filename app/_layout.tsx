@@ -3,6 +3,8 @@ import { SplashScreen, Stack } from "expo-router";
 import { useEffect } from "react";
 import { AppProvider } from "../store";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ApolloProvider } from "@apollo/client";
+import { client } from "../apollo-client";
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -19,6 +21,8 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
+    "Roboto": require("../assets/fonts/Roboto-VariableFont.ttf"),
+    "Goldman": require("../assets/fonts/Goldman-Bold.ttf"),
   });
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
@@ -38,9 +42,11 @@ export default function RootLayout() {
 
   return (
     <AppProvider>
-      <SafeAreaProvider>
-        <RootLayoutNav />
-      </SafeAreaProvider>
+      <ApolloProvider client={client}>
+        <SafeAreaProvider>
+          <RootLayoutNav />
+        </SafeAreaProvider>
+      </ApolloProvider>
     </AppProvider>
   );
 }
