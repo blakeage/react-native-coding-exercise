@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { TicketPageBackgroundMobile, TicketPageBackground, TicketBackground2, BackButton } from "../../../assets/vector";
+import { TicketPageBackgroundMobile, TicketPageBackground, TicketBackground, BackButton } from "../../../assets/vector";
 import { Button as LaunchButton } from "../../../components/";
 import { useIsTablet } from "../../../hooks/useIsTablet";
 import { useOrientation } from "../../../hooks/useOrientation";
@@ -20,9 +20,8 @@ export default function Ticket() {
     return (
       <View style={[styles.ticketContainer, {
         transform: [{ rotate: isTablet ? orientation === "PORTRAIT" ? "90deg" : "0deg" : "90deg" }, { scale: isTablet ? 1.2 : 0.89 }],
-        marginLeft: isTablet && orientation === "PORTRAIT" ? 50 : 0,
       }]}>
-        <TicketBackground2 style={styles.ticketBackground} />
+        <TicketBackground style={styles.ticketBackground} />
 
         <View style={styles.leftDetailContainer}>
           <View style={styles.missionNameContainer}>
@@ -57,9 +56,11 @@ export default function Ticket() {
     <SafeAreaView style={{ flex: 1 }}>
       <View style={StyleSheet.absoluteFill}>
         { isTablet ?
-          <TicketPageBackground style={{ zIndex: 50, position: "absolute", transform: [{ rotate: orientation === "PORTRAIT" ? "90deg" : "0deg"}], top: 0, left: 0 }} />
+          <View style={{transform: [{ scale: 1.2 }, { rotate: orientation === "PORTRAIT" ? "90deg" : "0deg" }], left: isTablet && orientation === "PORTRAIT" ? -50 : 0}}>
+            <TicketPageBackground />
+          </View>
         :
-          <TicketPageBackgroundMobile style={{ zIndex: 50, position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }} />
+          <TicketPageBackgroundMobile />
         }
       </View>
 
@@ -72,17 +73,17 @@ export default function Ticket() {
           <BackButton />
         </TouchableOpacity>
 
-        {isTablet && orientation === "LANDSCAPE" ?
-          <View style={{ position: "relative", width: 663, top: 50, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-            <View style={{height: 289}}>
+        { isTablet && orientation === "LANDSCAPE" ?
+          <View style={{ width: 663, top: 50, display: "flex", alignItems: "flex-end" }}>
+            <View style={{ height: 289 }}>
               <Ticket />
             </View>
-            <LaunchButton style={styles.printTicketLandscape} white={true} text="Print Ticket" onPress={() => {}} />
+            <LaunchButton style={styles.printTicketButtonLandscape} white={true} text="Print Ticket" onPress={() => {}} />
           </View>
         :
           <>
             <Ticket />
-            <LaunchButton style={[styles.printTicketButton, {}]} white={true} text="Print Ticket" onPress={() => {}} />
+            <LaunchButton style={[styles.printTicketButtonPortrait, {width: isTablet && orientation === "PORTRAIT" ?  "25%" : "50%"}]} white={true} text="Print Ticket" onPress={() => {}} />
           </>
         }
       </View>
@@ -92,7 +93,6 @@ export default function Ticket() {
 
 const styles = StyleSheet.create({
   content: {
-    zIndex: 500,
     flex: 1,
     position: "relative",
     display: "flex",
@@ -115,9 +115,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowRadius: 15,
     elevation: 18,
-    zIndex: 600
   },
-  printTicketLandscape: {
+  printTicketButtonLandscape: {
     width: "25%",
     display: "flex",
     alignItems: "center",
@@ -125,9 +124,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderRadius: 999,
     height: 30,
+    marginRight: -50,
     backgroundColor: Colors.primary,
   },
-  printTicketButton: {
+  printTicketButtonPortrait: {
     borderRadius: 999,
     marginTop: 20,
     height: 30,
@@ -161,7 +161,6 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    zIndex: 800
   },
   rocketDetailsContainer: {
     marginTop: 12,
@@ -175,7 +174,6 @@ const styles = StyleSheet.create({
     width: "16%",
     top: 35,
     right: 20,
-    zIndex: 800
   },
   launchYearText: {
     color: Colors.secondary,

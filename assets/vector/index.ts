@@ -7,6 +7,6 @@ export * from "./FilterIcon";
 export * from "./SortIcon";
 export * from "./TicketPageBackground";
 export * from "./TicketPageBackgroundMobile";
-export * from "./TicketBackground2";
+export * from "./TicketBackground";
 export * from "./BackButton";
 export * from "./ChevronCircleRight";
