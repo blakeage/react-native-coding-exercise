@@ -8,5 +8,7 @@ export * from "./SortIcon";
 export * from "./TicketPageBackground";
 export * from "./TicketPageBackgroundMobile";
 export * from "./TicketBackground";
+export * from "./StarsBackground";
 export * from "./BackButton";
 export * from "./ChevronCircleRight";
+export * from "./SpaceClouds";

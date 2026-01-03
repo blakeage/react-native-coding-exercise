@@ -1,11 +1,11 @@
-import { StyleSheet, Text, View, TextInput, TouchableWithoutFeedback, Keyboard, Pressable, ScrollView } from "react-native";
+import { StyleSheet, Text, View, Pressable, ScrollView } from "react-native";
 import { useDispatch } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Table, TableWrapper, Row, Cell } from "react-native-reanimated-table";
 import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
-import { Banner, AppLogo, RocketIcon, PlanetIcon, SearchRocketIcon, FilterIcon, SortIcon, ChevronCircleRight } from "../../../assets/vector";
-import { Button as LaunchButton } from "../../../components/";
+import { Banner, AppLogo, RocketIcon, PlanetIcon, SpaceClouds, StarsBackground, FilterIcon, SortIcon, ChevronCircleRight } from "../../../assets/vector";
+import { Button as LaunchButton, SearchBar } from "../../../components/";
 import { Colors, Fonts } from "../../../constants";
 import { useState, useEffect, useRef, Key } from "react";
 import { Launch } from "../../../types/launchesPast";
@@ -13,7 +13,6 @@ import { deepGet } from "../../../utilities/object";
 import { usePaginatedLaunchesPast } from "../../../hooks/usePaginatedLaunchesPast";
 import { useIsTablet } from "../../../hooks/useIsTablet";
 import { useOrientation } from "../../../hooks/useOrientation";
-import { LaunchFind } from "../../../types/launchesPast";
 import { setSelectedLaunch } from "../../../store/launchSlice";
 
 const testLaunches: Launch[] = [
@@ -27,7 +26,6 @@ const testLaunches: Launch[] = [
 export default function Root() {
   const dispatch = useDispatch();
   const missionsListRef = useRef<ScrollView>(null);
-//  const searchRef = useRef<TextInput>(null);
 
   const FILTER_FIELDS = ["mission_name", "rocket_name", "rocket_type", "launch_year"];
   const LAUNCHES_PER_PAGE = 3;
@@ -259,6 +257,14 @@ export default function Root() {
       ));
     };
 
+    if(loadingLaunches) {
+      return (
+        <View style={styles.missionsListContainer}>
+          <Text>Loading flights...</Text>
+        </View>
+      );
+    }
+
     if(!launchesData || launchesData.launchesPast.length === 0) {
       return(
         <Text>No flights found.</Text>
@@ -301,42 +307,52 @@ export default function Root() {
     return null;
   }
 
+  if(isTablet && orientation === "LANDSCAPE") {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar hidden={true} />
+
+        <View style={{ flex: 1, display: "flex", flexDirection: "row" }}>
+          <View style={styles.sidebar}>
+            <StarsBackground style={{ position: "absolute"}} />
+            <SpaceClouds style={styles.spaceClouds} />
+            <View style={{ padding: 20, position: "relative", flex: 1 }}>
+              <PlanetIcon />
+              <AppLogo style={{ marginLeft: 30, marginTop: 15 }} />
+              <RocketIcon style={{ position: "absolute", bottom: 175, left: 110, transform: [{ scale: 3 }]}} />
+            </View>
+          </View>
+
+          <View style={[styles.content, { alignItems: "flex-start", flex: 6 }]}>
+            <View style={[styles.searchContainer, { height: 100, flexDirection: "row" }]}>
+              <Banner />
+              <SearchBar isTablet={isTablet} orientation={orientation} phrase={searchPhrase} setPhraseCallback={setSearchPhrase} searchCallback={search} />
+            </View>
+
+            <MissionsList />
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar hidden={true} />
+
       <View style={styles.heading}>
         <PlanetIcon />
-        <AppLogo style={styles.logo} />
+        <AppLogo style={{marginLeft: 20}} />
         <RocketIcon style={styles.rocket} />
       </View>
-      <View style={styles.content}>
-        <Banner style={styles.banner} />
 
-        <View style={styles.searchBar}>
-          <View style={styles.searchInputContainer}>
-            <SearchRocketIcon style={styles.searchRocketIcon} />
-            <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()} accessible={false}>
-              <View style={{flex: 1}}>
-                <TextInput
-                  style={styles.searchInput}
-                  placeholder="Search for flights"
-                  value={searchPhrase}
-                  placeholderTextColor={Colors.background}
-                  onChangeText={(text) => { setSearchPhrase(text); }}
-                />
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
-          <LaunchButton style={styles.launchButton} white={true} text="Search" onPress={search} />
+      <View style={styles.content}>
+        <View style={styles.searchContainer}>
+          <Banner style={{ marginBottom: 20}} />
+          <SearchBar isTablet={isTablet} orientation={orientation} phrase={searchPhrase} setPhraseCallback={setSearchPhrase} searchCallback={search} />
         </View>
 
-        {loadingLaunches ? (
-          <View style={styles.missionsListContainer}>
-            <Text>Loading flights...</Text>
-          </View>
-        ) : (
-          <MissionsList />
-        )}
+        <MissionsList />
       </View>
     </SafeAreaView>
   );
@@ -349,8 +365,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     flex: 1,
     display: "flex",
-    alignItems: "center",
+    flexDirection: "column",
     padding: 20
+  },
+  sidebar: {
+    flex: 2,
+    position: "relative",
+    backgroundColor: Colors.secondary,
+    display: "flex"
   },
   heading: {
     zIndex: 100,
@@ -365,46 +387,11 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     position: "relative"
   },
-  banner: {
-    marginTop: 0 
-  },
   rocket: {
     zIndex: 100,
     position: "absolute",
     right: 10,
     top: 10
-  },
-  logo: {
-    marginLeft: 20
-  },
-  searchBar: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    margin: 20,
-    marginBottom: 0
-  },
-  searchInputContainer: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingEnd: 16,
-    paddingStart: 16,
-    borderRadius: 999,
-    height: 30,
-    flex: 2,
-    marginRight: 10,
-    backgroundColor: Colors.secondary,
-  },
-  searchInput: {
-    backgroundColor: Colors.secondary,
-    color: Colors.background,
-    fontSize: 16,
-    fontFamily: Fonts.normal
-  },
-  searchRocketIcon: {
-    marginRight: 8
   },
   launchButton: {
     borderRadius: 999,
@@ -520,4 +507,16 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.accent,
     color: Colors.secondary
   },
+  spaceClouds: {
+    position: "absolute",
+    transform: [{ scale: 1.1 }],
+    bottom: 0,
+    left: 0
+  },
+  searchContainer: {
+    maxWidth: "100%",
+    display: "flex",
+    alignItems: "center",
+    alignContent: "center", 
+  }
 });
