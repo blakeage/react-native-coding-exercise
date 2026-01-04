@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 import { StyleSheet, View, TextInput, GestureResponderEvent } from "react-native";
 import { SearchRocketIcon } from "../../assets/vector";
 import { Colors, Fonts } from "../../constants";
@@ -7,12 +7,12 @@ import { Button } from "../../components/Button";
 interface SearchBarProps {
   isTablet: boolean;
   orientation: string;
-  phrase: string;
-  setPhraseCallback: (text: string) => void;
-  searchCallback: (e: GestureResponderEvent) => void;
+  searchCallback: (phrase: string) => void;
 }
 
-export const SearchBar: FC<SearchBarProps> = ({ isTablet, orientation, phrase, setPhraseCallback, searchCallback }) => {
+export const SearchBar: FC<SearchBarProps> = ({ isTablet, orientation, searchCallback }) => {
+  const [searchPhrase, setSearchPhrase] = useState<string>("");
+
   return (
     <View style={[styles.searchBar, { flex: isTablet && orientation === "LANDSCAPE" ? 1 : 0 }]}>
       <View style={styles.searchInputContainer}>
@@ -20,12 +20,12 @@ export const SearchBar: FC<SearchBarProps> = ({ isTablet, orientation, phrase, s
         <TextInput
           style={styles.searchInput}
           placeholder="Search for flights"
-          value={phrase}
+          value={searchPhrase}
           placeholderTextColor={Colors.background}
-          onChangeText={(text) => { setPhraseCallback(text); }}
+          onChangeText={(text) => { setSearchPhrase(text); }}
         />
       </View>
-      <Button style={styles.launchButton} white={true} text="Search" onPress={searchCallback} />
+      <Button style={styles.launchButton} white={true} text="Search" onPress={(e: GestureResponderEvent) => searchCallback(searchPhrase)} />
     </View>
   );
 };
